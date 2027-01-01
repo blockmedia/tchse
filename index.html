@@ -13,7 +13,7 @@
 <style id="design">
 :root {
   --nav-bg: #0b4f4b; --nav-group: #0f6e69; --nav-ink: #f2f8f6; --nav-active: #e4f1ec; --nav-active-ink: #0b4f4b;
-  --ink: #212529; --muted: #565e64; --line: #dee2e6; --head: #e9ecef; --page: #f4f6f8; --group: #e4f1ec;
+  --ink: #212529; --muted: #565e64; --line: #e3e6de; --head: #e9ecef; --page: #f4f6f8; --group: #e4f1ec; --readonly: #edef8fcf;
   --fs-body: .9375rem; --fs-small: .8125rem; --fs-section: 1.0625rem; --fs-title: 1.25rem;
   --cell-y: .5rem;
 }
@@ -85,16 +85,21 @@ body { color: var(--ink); font-family: "Segoe UI", "Microsoft JhengHei", "Noto S
 .panel { background: #fff; border: 1px solid var(--line); border-radius: .375rem; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 1rem; background: var(--head); border-radius: .3125rem .3125rem 0 0; }
 .panel-head h2 { font-size: var(--fs-section); font-weight: 600; margin: 0; flex: 1; }
-.panel-body { padding: 1rem; }
+.panel-body { padding: .75rem; }
 
-.query { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem 1rem; align-items: end; padding: .75rem 1rem; }
-.query .wide { grid-column: span 2; }
+.query { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; padding: .5rem 1rem; }
+.query > div { display: flex; align-items: center; gap: .5rem; }
+.query .form-label { margin: 0; white-space: nowrap; }
+.query .form-select { width: auto; min-width: 6rem; }
+.query .form-control { width: 10rem; }
+.query .wide .form-control { width: 14rem; }
 .query-actions { display: flex; gap: .5rem; }
 .form-label { margin-bottom: .25rem; font-weight: 600; }
-.form-label.required::after { content: "＊"; color: #b02a37; margin-left: .125rem; }
-.required-note { color: var(--muted); font-size: var(--fs-small); }
+.form-label.required::after { content: "*"; color: #b02a37; margin-left: .125rem; }
+.required-note { color: var(--muted); font-size: var(--fs-small); margin-bottom: .25rem; }
 .required-note b { color: #b02a37; }
-.form-control[readonly] { background: var(--head); }
+.form-control[readonly], .form-control:disabled, .form-select:disabled { background-color: var(--readonly); }
+.is-locked .form-control:disabled, .is-locked .form-select:disabled { background-color: var(--head); }
 .invalid-feedback, .form-text { font-size: var(--fs-small); }
 
 .dt-top, .dt-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .5rem 1rem; }
@@ -137,9 +142,15 @@ button.tag-lock:hover { background: #fff3cd; }
 .modal-header { background: var(--head); padding: .75rem 1rem; }
 .modal-title { font-size: var(--fs-section); font-weight: 600; }
 .modal-footer { padding: .5rem 1rem; }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; }
-.form-grid .full { grid-column: 1 / -1; }
-.form-section { font-size: var(--fs-section); font-weight: 600; margin: 1.25rem 0 .75rem; padding: .25rem .75rem; background: var(--group); border-radius: .25rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(290px, 50% - 1px)), 1fr)); gap: 1px; margin: 0; background: #fff; border: 1px solid #ced4da; overflow: hidden; }
+.form-grid > * { display: grid; grid-template-columns: calc(var(--fs-body) * 9.4) minmax(0, 1fr); align-items: center; background: #fff; box-shadow: 1px 1px 0 #ced4da; }
+.form-grid > .full { grid-column: 1 / -1; }
+.form-grid > * > :first-child { grid-row: 1 / span 2; align-self: stretch; display: flex; align-items: center; margin: 0; padding: .1875rem .375rem; background: var(--head); font-weight: 600; }
+.form-grid > * > :not(:first-child) { grid-column: 2; width: calc(100% - .5rem); margin: .1875rem .25rem; }
+.form-grid .form-control, .form-grid .form-select, .form-grid .input-group > * { padding-top: .1875rem; padding-bottom: .1875rem; }
+.form-grid > * > :nth-child(2):not(.is-invalid) { grid-row: 1 / span 2; }
+.form-grid dd { padding: .1875rem .25rem; }
+.form-section { font-size: var(--fs-section); font-weight: 600; margin: .75rem 0 .5rem; padding: .25rem .75rem; background: var(--group); border-radius: .25rem; }
 .form-section:first-child { margin-top: 0; }
 
 .ds-swal { font-size: var(--fs-body) !important; padding: 0 0 1rem !important; }
@@ -166,11 +177,9 @@ button.tag-lock:hover { background: #fff3cd; }
 .scan-list .btn.active { background: #cfe2ff; border-color: #0a58ca; color: #084298; font-weight: 600; }
 .scan-sheet { flex: 1; min-height: 0; margin: 0 1rem 1rem; background: #6c757d; display: flex; justify-content: center; padding: 1rem; overflow: auto; }
 .scan-sheet > div { background: #fff; width: 340px; min-height: 440px; padding: 2rem; color: var(--muted); text-align: center; }
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .5rem 1rem; margin: 0; }
-.facts dt { color: var(--muted); font-weight: 400; font-size: var(--fs-small); }
-.facts dd { margin: 0; }
-.status-set { display: grid; grid-template-columns: 4.5em 1fr; gap: .375rem .5rem; align-items: center; margin: 0; }
-.status-set > span { color: var(--muted); }
+.status-set { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 1px; background: #ced4da; border: 1px solid #ced4da; }
+.status-set > span { display: flex; align-items: center; padding: .1875rem .375rem; background: var(--head); font-weight: 600; }
+.status-set > div { padding: .25rem; background: #fff; }
 .status-set .btn { --c: #fff; background: #fff; border-color: #ced4da; color: var(--ink); padding: .125rem .625rem; }
 .status-set .btn-check:checked + .btn { background: #0d6efd; border-color: #0d6efd; color: #fff; }
 .status-set .btn-check:focus-visible + .btn { outline: 3px solid #212529; outline-offset: 2px; }
@@ -273,14 +282,17 @@ body { display: flex; flex-direction: column; overflow: hidden; }
         <div class="form-grid">
           <div><label class="form-label required" for="pName">義務人姓名</label><input class="form-control" id="pName" required><div class="invalid-feedback">請輸入義務人姓名</div></div>
           <div><label class="form-label required" for="pId">義務人身分證字號</label><input class="form-control" id="pId" maxlength="10" required><div class="invalid-feedback">請輸入義務人身分證字號</div></div>
+          <div><label class="form-label" for="pBirth">義務人生日</label><input type="date" class="form-control" id="pBirth"></div>
+          <div><label class="form-label" for="pAge">義務人年齡</label><input class="form-control" id="pAge" placeholder="依生日計算" readonly></div>
           <div class="full"><label class="form-label" for="pAddr">戶籍地址</label><input class="form-control" id="pAddr"></div>
         </div>
         <h3 class="form-section">案件資料</h3>
         <div class="form-grid">
           <div><label class="form-label required" for="pYear">案件年度</label><select class="form-select" id="pYear" required><option value="">請選擇</option><option>115</option><option>114</option></select><div class="invalid-feedback">請選擇案件年度</div></div>
           <div><label class="form-label required" for="pCase">案件編號</label><input class="form-control" id="pCase" required><div class="invalid-feedback">請輸入案件編號</div></div>
-          <div><label class="form-label" for="pAge">義務人年齡</label><input class="form-control" id="pAge" value="依生日自動計算" readonly></div>
           <div><label class="form-label" for="pFee">溢領總金額</label><div class="input-group"><input class="form-control num" id="pFee" inputmode="numeric"><span class="input-group-text">元</span></div></div>
+          <div><label class="form-label" for="pPaid">繳回金額</label><div class="input-group"><input class="form-control num" id="pPaid" value="0" readonly><span class="input-group-text">元</span></div></div>
+          <div><label class="form-label" for="pLeft">待繳金額</label><div class="input-group"><input class="form-control num" id="pLeft" value="0" readonly><span class="input-group-text">元</span></div></div>
         </div>
       </form>
     </div>
@@ -540,20 +552,24 @@ function detailScreen(from, no) {
   const sets = [['合格', ['初審合格', '複審合格', '申覆成功']], ['退件', ['初審退件', '複審退件', '待複審退件', '申覆失敗']], ['補正', ['待補正', '已補未齊', '二次補正']], ['其他', ['撤銷', '移轉', '協議', '銷戶']]];
   const files = ['線上申請資料', '戶籍資料影本', '租賃契約書影本', '金融存摺封面影本'];
   const field = (id, label, value, req, cls = '') => `<div class="${cls}"><label class="form-label ${req ? 'required' : ''}" for="${id}">${label}</label><input class="form-control" id="${id}" value="${value}" ${req ? 'required' : ''}><div class="invalid-feedback">請輸入${label}</div></div>`;
+  const calcField = (id, label, value) => `<div><label class="form-label" for="${id}">${label}</label><input class="form-control" id="${id}" value="${value}" readonly></div>`;
   const bar = {
     A1: ['送檢核派工', ''], K1: ['送逾退複審派工', ''], M1: ['送發文審查', '退回逾退建檔派工'], J1: ['送待發文', '退回檢核'], D1: ['', ''], B1: ['送發文審查', '退回建檔派工']
   }[from] ?? ['送發文審查', '退回建檔派工'];
   return {
     html: pageHead([now.group, [now.text, `#/screen/${from}`]], r.no, statusCell({ ...r, lock: '' }), `<div class="btn-group" role="group" aria-label="版面"><input type="radio" class="btn-check" name="dv" id="dv1" value="both" checked><label class="btn btn-outline-primary" for="dv1">並排</label><input type="radio" class="btn-check" name="dv" id="dv2" value="form"><label class="btn btn-outline-primary" for="dv2">只看資料</label><input type="radio" class="btn-check" name="dv" id="dv3" value="scan"><label class="btn btn-outline-primary" for="dv3">只看影像</label></div><button type="button" class="btn btn-secondary" data-act="flow">流程</button><button type="button" class="btn btn-secondary" data-act="flow">異動紀錄</button>`)
       + `<div class="detail" data-view="both"><form class="detail-form" id="caseForm" novalidate>
-<section class="panel"><div class="panel-body"><dl class="facts"><div><dt>確認函發文日</dt><dd>2026-12-01</dd></div><div><dt>確認函到期日</dt><dd>2026-12-15</dd></div><div><dt>撥款金額</dt><dd>${r.money.toLocaleString()} 元</dd></div><div><dt>撥款狀態</dt><dd>${r.paid}</dd></div></dl></div></section>
-<section class="panel"><div class="panel-head"><h2>案件狀態</h2></div><div class="panel-body status-set">${sets.map((s, i) => `<span>${s[0]}</span><div class="d-flex flex-wrap gap-2">${s[1].map((x, j) => `<input type="radio" class="btn-check" name="cs" id="cs${i}${j}" ${x === r.status[0] ? 'checked' : ''}><label class="btn" for="cs${i}${j}">${x}</label>`).join('')}</div>`).join('')}</div></section>
+<section class="panel"><div class="panel-body"><dl class="form-grid"><div><dt>確認函發文日</dt><dd>2026-12-01</dd></div><div><dt>確認函到期日</dt><dd>2026-12-15</dd></div><div><dt>撥款金額</dt><dd>${r.money.toLocaleString()} 元</dd></div><div><dt>撥款狀態</dt><dd>${r.paid}</dd></div></dl></div></section>
+<section class="panel"><div class="panel-head"><h2>案件狀態</h2></div><div class="panel-body"><div class="status-set">${sets.map((s, i) => `<span>${s[0]}</span><div class="d-flex flex-wrap gap-1">${s[1].map((x, j) => `<input type="radio" class="btn-check" name="cs" id="cs${i}${j}" ${x === r.status[0] ? 'checked' : ''}><label class="btn" for="cs${i}${j}">${x}</label>`).join('')}</div>`).join('')}</div></div></section>
 <section class="panel"><div class="panel-head"><h2><label for="note">案件備註</label></h2><button type="button" class="btn btn-primary btn-sm" data-act="saved">儲存備註</button></div><div class="panel-body"><textarea class="form-control" rows="2" id="note"></textarea></div></section>
 <section class="panel"><div class="panel-head"><h2>補正項目</h2></div><table class="table mb-0"><thead><tr><th>#</th><th>項目</th><th>內容</th><th>操作</th></tr></thead><tbody><tr><td>1</td><td>完整契約</td><td>契約缺少首頁</td><td><button type="button" class="btn btn-secondary btn-sm">編輯</button></td></tr></tbody></table></section>
-<section class="panel"><ul class="nav nav-tabs">${['申請人基本資料', '親屬資料', '檢附文件', '發文紀錄'].map((t, i) => `<li class="nav-item"><button type="button" class="nav-link ${i ? '' : 'active'}">${t}</button></li>`).join('')}</ul><div class="panel-body"><p class="required-note"><b>＊</b>為必填</p><div class="form-grid">${field('fName', '申請人姓名', r.name, true)}${field('fId', '申請人身分證字號', r.pid, true)}${field('fDate', '申請日期', '2026-12-28', true)}${field('fPhone', '手機號碼', '', true)}${field('fAddr', '戶籍地址', '臺中市西區測試路 1 號', true, 'full')}<div class="full"><div class="d-flex justify-content-between align-items-end mb-1"><label class="form-label mb-0" for="fMail">通訊地址</label><button type="button" class="btn btn-secondary btn-sm" data-act="same">同戶籍地址</button></div><input class="form-control" id="fMail"></div></div></div></section></form>
+<section class="panel"><ul class="nav nav-tabs">${['申請人基本資料', '親屬資料', '檢附文件', '發文紀錄'].map((t, i) => `<li class="nav-item"><button type="button" class="nav-link ${i ? '' : 'active'}">${t}</button></li>`).join('')}</ul><div class="panel-body"><p class="required-note"><b>＊</b>為必填</p><div class="form-grid">${field('fName', '申請人姓名', r.name, true)}${field('fId', '申請人身分證字號', r.pid, true)}${field('fDate', '申請日期', '2026-12-28', true)}${field('fPhone', '手機號碼', '', true)}${field('fSelf', '申請人年收入', '300000')}${calcField('fCount', '家庭成員人數', '3')}${calcField('fIncome', '家庭成員總收入', '540000')}${calcField('fMonth', '月均收入', '15000')}${field('fAddr', '戶籍地址', '臺中市西區測試路 1 號', true, 'full')}<div class="full"><label class="form-label" for="fMail">通訊地址</label><div class="input-group"><input class="form-control" id="fMail"><button type="button" class="btn btn-secondary" data-act="same">同戶籍地址</button></div></div></div></div></section></form>
 <section class="panel detail-scan"><div class="panel-head"><h2>掃描影像</h2></div><div class="scan-list">${files.map((f, i) => `<button type="button" class="btn btn-sm ${i ? '' : 'active'}" aria-pressed="${!i}">${f}<span class="ms-2">2026-12-28</span></button>`).join('')}</div><div class="scan-sheet"><div id="sheet">${files[0]}<br>（影像預覽位置）</div></div></section></div>
-<footer class="action-bar"><button type="button" class="btn ${bar[0] ? 'btn-outline-primary' : 'btn-primary'}" data-act="save">儲存</button>${bar[0] ? `<button type="button" class="btn btn-primary" data-act="send" data-no="${r.no}" data-to="${bar[0]}">${bar[0]}</button>` : ''}<span class="hint">必填欄位沒有填寫時，會標示並移到第一個欄位</span>${bar[1] ? `<button type="button" class="btn btn-warning ms-auto" data-act="return" data-no="${r.no}" data-to="${bar[1]}">${bar[1]}</button>` : ''}</footer>`,
-    init() {}
+<footer class="action-bar">${r.lock ? `<span><i class="fa fa-lock me-2" aria-hidden="true"></i>${r.lock}編輯中，目前只能檢視和儲存備註</span>` : `<button type="button" class="btn ${bar[0] ? 'btn-outline-primary' : 'btn-primary'}" data-act="save">儲存</button>${bar[0] ? `<button type="button" class="btn btn-primary" data-act="send" data-no="${r.no}" data-to="${bar[0]}">${bar[0]}</button>` : ''}<span class="hint">必填欄位沒有填寫時，會標示並移到第一個欄位</span>${bar[1] ? `<button type="button" class="btn btn-warning ms-auto" data-act="return" data-no="${r.no}" data-to="${bar[1]}">${bar[1]}</button>` : ''}`}</footer>`,
+    init() {
+      if (!r.lock) return;
+      $('#caseForm').addClass('is-locked').find('input, select, textarea, button').not('#note, [data-act="saved"], .nav-link').prop('disabled', true);
+    }
   };
 }
 
@@ -575,7 +591,7 @@ function specSections() {
   const nowTable = `<div id="btns"></div><table id="t" class="table table-bordered table-hover table-striped text-nowrap" width="100%"><thead><tr><th>操作</th><th>#</th><th>案件狀態</th><th>收件編號</th><th>姓名</th><th>最後更新時間</th></tr></thead><tbody>${cells}</tbody></table>`;
   const nowScript = `<script src="${CDN}/jquery@4.0.0/dist/jquery.min.js"><\/script><script src="${CDN}/datatables.net@1.12.1/js/jquery.dataTables.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/2.5.0/jszip.min.js"><\/script><script src="${CDN}/datatables.net-buttons@2.2.3/js/dataTables.buttons.min.js"><\/script><script src="${CDN}/datatables.net-buttons@2.2.3/js/buttons.html5.min.js"><\/script><script>var t=$('#t').DataTable({pageLength:5,lengthMenu:[5,10],scrollX:true,language:{lengthMenu:'顯示 _MENU_ 筆結果',search:'搜尋：',searchPlaceholder:'請輸入關鍵字',info:'顯示第 _START_ 至 _END_ 筆結果，共 _TOTAL_ 筆',paginate:{previous:'上一頁',next:'下一頁'}},buttons:[{extend:'excelHtml5',text:'匯出',className:'btn btn-info'}]});t.buttons('.btn').nodes().appendTo('#btns')<\/script>`;
   const nowModal = '<div class="modal" style="position:static;display:block;height:auto"><div class="modal-dialog m-0 mx-auto"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">轉派</h5><button class="btn-close"></button></div><div class="modal-body">轉派人員 <select class="form-select mt-1"><option>請選擇</option></select></div><div class="modal-footer"><button class="btn btn-danger w-100">變更</button></div></div></div></div><div class="swal2-popup swal2-modal d-block mx-auto mt-3 pb-3 text-center" style="position:static"><p class="fs-5 pt-3">是否解除鎖定？</p><button class="swal2-confirm swal2-styled" style="display:inline-block">確定</button> <button class="swal2-deny swal2-styled" style="display:inline-block">取消</button></div>';
-  const nextModal = '<div class="modal static-modal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h3 class="modal-title m-0">轉派</h3><button type="button" class="btn-close" aria-label="關閉"></button></div><div class="modal-body"><label class="form-label required">轉派人員</label><select class="form-select"><option>請選擇</option></select></div><div class="modal-footer"><button type="button" class="btn btn-secondary">取消</button><button type="button" class="btn btn-primary">確定轉派</button></div></div></div></div><h3>按下可以看實際效果</h3><div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-primary" data-act="send" data-no="1155T00002" data-to="送發文審查">送發文審查</button><button type="button" class="btn btn-warning" data-act="return" data-no="1155T00002" data-to="退回建檔派工">退回建檔派工</button><button type="button" class="btn btn-danger" data-act="del" data-no="1155T00002">刪除</button><button type="button" class="btn btn-secondary" data-act="pay">新增溢領案件</button><button type="button" class="btn btn-secondary" data-act="saved">儲存成功</button><button type="button" class="btn btn-secondary" data-act="error">發生錯誤</button></div>';
+  const nextModal = '<div class="modal static-modal"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h3 class="modal-title m-0">轉派</h3><button type="button" class="btn-close" aria-label="關閉"></button></div><div class="modal-body"><div class="form-grid"><div class="full"><label class="form-label required">轉派人員</label><select class="form-select"><option>請選擇</option></select></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary">取消</button><button type="button" class="btn btn-primary">確定轉派</button></div></div></div></div><h3>按下可以看實際效果</h3><div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-primary" data-act="send" data-no="1155T00002" data-to="送發文審查">送發文審查</button><button type="button" class="btn btn-warning" data-act="return" data-no="1155T00002" data-to="退回建檔派工">退回建檔派工</button><button type="button" class="btn btn-danger" data-act="del" data-no="1155T00002">刪除</button><button type="button" class="btn btn-secondary" data-act="pay">新增溢領案件</button><button type="button" class="btn btn-secondary" data-act="saved">儲存成功</button><button type="button" class="btn btn-secondary" data-act="error">發生錯誤</button></div>';
   const nowForm = '<table class="table table-bordered table-striped mb-3"><tr><td width="35%">申請人姓名</td><td><input class="form-control" value="測試申請人01"></td></tr><tr><td>手機號碼</td><td><input class="form-control"></td></tr></table><p class="text-muted small">明細頁：沒有必填標示</p><label class="form-label">義務人姓名 <span class="text-danger">*</span></label><input class="form-control"><p class="text-muted small mt-1">溢領：欄位上方，紅色星號</p>';
   const nextForm = '<p class="required-note"><b>＊</b>為必填</p><div class="form-grid"><div><label class="form-label required" for="x1">申請人姓名</label><input class="form-control" id="x1" value="測試申請人01"></div><div><label class="form-label required" for="x2">手機號碼</label><input class="form-control is-invalid" id="x2"><div class="invalid-feedback">請輸入手機號碼</div></div><div><label class="form-label" for="x3">電話</label><input class="form-control" id="x3"></div><div><label class="form-label" for="x4">年齡（不能修改）</label><input class="form-control" id="x4" value="35" readonly></div></div>';
   const nowTags = '<span class="badge bg-info">補件</span> <span class="badge bg-warning">其他</span> <span class="badge bg-danger">逾退</span><p class="mt-3 mb-1">案件狀態只有文字</p>初審合格、待補正、初審退件<p class="mt-3 mb-1">鎖定</p><span class="badge bg-warning text-dark p-1 px-2">test_40 編輯中</span>';
@@ -593,7 +609,7 @@ ${compare(nowFrame(nowTitles, 330), `<div>${pageHead(['案件作業'], '檢核')
 ${rules(['項目', '規則'], [['單行（建議）', '麵包屑的最後一層就是標題，不重複顯示，也節省高度。'], ['兩行', '麵包屑在上、標題在下。位置較清楚，但每頁多佔約 20px。'], ['連結', '只有可以開啟的頁面才有連結，群組名稱是純文字。回清單時保留原本的查詢條件。'], ['名稱', '標題要和選單相同。目前選單是「發文」，頁面是「發文作業」。']])}`],
     ['字級與間距', `<div class="type-row"><span style="font-size:var(--fs-title);font-weight:600">頁面標題</span><span>20px 粗體</span></div><div class="type-row"><span style="font-size:var(--fs-section);font-weight:600">區塊與視窗標題</span><span>17px 粗體</span></div><div class="type-row"><span>內文、欄位、表格、按鈕</span><span>15px（SYS 目前的大小）</span></div><div class="type-row"><span style="font-size:var(--fs-small)">輔助文字、標籤、表格內按鈕</span><span>13px，最小不低於 13px</span></div>
 <div class="space">${[4, 8, 16, 24].map(n => `<div><i style="width:${n}px;height:${n}px"></i>${n}px</div>`).join('')}</div>
-${rules(['間距', '用在'], [['4px', '欄位名稱和輸入框之間、標籤之間'], ['8px', '按鈕之間、標題列與工具列的上下'], ['16px', '欄位之間、區塊之間、頁面四周'], ['24px', '內容很長時，不同主題之間']])}
+${rules(['間距', '用在'], [['4px', '表單格子內、標籤之間'], ['8px', '按鈕之間、標題列與工具列的上下'], ['16px', '區塊之間、頁面四周'], ['24px', '內容很長時，不同主題之間']])}
 <p>以上是選「15px」時的大小。改選「16px」時，各級會一起放大。後台目前的內文是 16px，清單標題最大到 40px，部分頁面還另外指定了自己的字級。</p>`],
     ['按鈕', `<p>顏色代表用途，和 <a href="按鈕與樣式規格.html#s6">按鈕與樣式規格第 6 節</a>相同。</p>${compare(nowFrame(nowBtns, 370), nextBtns)}
 ${rules(['用途', '外觀', '位置', '確認視窗'], [
@@ -620,7 +636,7 @@ ${rules(['項目', '目前', '建議'], [
     ['彈窗', `${compare(nowFrame(nowModal, 415), nextModal)}
 ${rules(['項目', '規則'], [['標題列', '灰底、17px 粗體，右上角有關閉。標題寫動作，例如「轉派」「新增溢領案件」。'], ['按鈕', '一律靠右，取消在左、主要按鈕在右。不用滿版寬度，不用置中。'], ['大小', '確認視窗 480px；少量欄位 500px；表單 800px；清單與紀錄 1140px。'], ['位置', '畫面中央。內容太長時只捲動中間，標題和按鈕固定。'], ['關閉', '有輸入欄位的視窗，按旁邊的背景不會關閉，避免資料不見。'], ['確認與訊息', '全部用 SweetAlert2，不再用瀏覽器內建的 <code>confirm</code>、<code>alert</code>。按鈕寫動作，不寫「確定」。SYS 已有相同做法的 <code>confirmAction</code>、<code>showError</code>、<code>showSuccess</code>，可以移到後台共用。']])}`],
     ['表單與必填', `${compare(nowFrame(nowForm, 300), nextForm)}
-${rules(['項目', '規則'], [['必填', '欄位名稱後面加紅色＊，表單最上方寫「＊為必填」。只加 <code>required</code> class，不用逐一寫星號，和前台線上申請的做法相同。'], ['錯誤', '欄位變紅框，下方寫明要做什麼，並移到第一個錯誤欄位。不用彈窗列出錯誤。'], ['欄位名稱', '一律在欄位上方，不加冒號。'], ['不能修改', '灰底，和可以輸入的欄位區分。'], ['排列', '一般兩欄，地址等長欄位佔整行。']])}
+${rules(['項目', '規則'], [['必填', '欄位名稱後面加紅色＊，表單最上方寫「＊為必填」。只加 <code>required</code> class，不用逐一寫星號，和前台線上申請的做法相同。'], ['錯誤', '欄位變紅框，下方寫明要做什麼，並移到第一個錯誤欄位。不用彈窗列出錯誤。'], ['欄位名稱', '表格式：左邊灰底是欄位名稱，右邊是填寫欄位，不加冒號。明細頁、彈窗都一樣；查詢條件也是名稱在左，但不畫格線。'], ['不能修改', '淺黃底 <code>#edef8fcf</code>，寫在共用變數 <code>--readonly</code>；下拉選單停用時也相同。'], ['系統計算', '一律不能輸入，和不能修改的欄位一樣用淺黃底，相關欄位改變時立即重算。例如義務人年齡、待繳金額、家庭成員人數、總收入、月均收入。'], ['整頁停用', '沒有編輯權限或案件鎖定時，所有欄位維持灰底，不用淺黃，下方不顯示儲存與送出按鈕，並寫明原因。案件備註仍可填寫。例如收件編號 1155T00003。'], ['排列', '緊密排列，每列高約 37px。寬度夠時一列放兩組，地址等長欄位佔整列；寬度不夠時自動改成一列一組。']])}
 <p class="mb-0">哪些欄位必填要以現有檢查規則為準，雛形標示的欄位只是示範。</p>`],
     ['標籤', `${compare(nowFrame(nowTags, 190), nextTags)}
 ${rules(['顏色', '用在'], [[tag('綠', 'ok'), '合格、申覆成功、啟用'], [tag('黃', 'wait'), '待補正、已補未齊、二次補正'], [tag('紅', 'bad'), '退件、申覆失敗、逾退'], [tag('藍', 'info'), '補件'], [tag('灰', 'none'), '撤銷、移轉、協議、銷戶、其他、停用']])}
@@ -746,6 +762,13 @@ $(document)
   .on('click', '#doBack', async () => { const list = picked(); if (await confirmAction({ title: `退回 ${list.length} 件到待審查？`, html: list.join('、'), confirmText: '退回待審查', kind: 'warning' })) showSuccess('已退回'); })
   .on('click', '#sendOk', () => { if (checkForm(document.getElementById('sendForm'))) { bootstrap.Modal.getInstance('#sendModal').hide(); showSuccess('已發文'); } })
   .on('click', '#payOk', () => { if (checkForm(document.getElementById('payForm'))) { bootstrap.Modal.getInstance('#payModal').hide(); showSuccess('已儲存'); } })
+  .on('input', '#pFee', () => $('#pLeft').val((Number($('#pFee').val()) || 0) - Number($('#pPaid').val())))
+  .on('input', '#fSelf', () => { const total = (Number($('#fSelf').val()) || 0) + 240000; $('#fIncome').val(total); $('#fMonth').val(Math.round(total / (Number($('#fCount').val()) * 12))); })
+  .on('change', '#pBirth', function () {
+    const birth = new Date(`${this.value}T00:00:00`), now = new Date();
+    const age = now.getFullYear() - birth.getFullYear() - (now < new Date(now.getFullYear(), birth.getMonth(), birth.getDate()) ? 1 : 0);
+    $('#pAge').val(age >= 0 ? age : '');
+  })
   .on('input change', '.is-invalid', function () { if (this.value.trim()) this.classList.remove('is-invalid'); })
   .on('change', '[name="dv"]', function () { $('.detail').attr('data-view', this.value); })
   .on('click', '.scan-list .btn', function () { $('.scan-list .btn').removeClass('active').attr('aria-pressed', false); $(this).addClass('active').attr('aria-pressed', true); $('#sheet').html(`${this.firstChild.textContent}<br>（影像預覽位置）`); })
